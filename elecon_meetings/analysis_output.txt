@@ -1,0 +1,24 @@
+Analyzing elecon_meetings...                                    
+
+   info - The member 'data' overrides an inherited member but isn't annotated with '@override' - lib\core\utils\result.dart:47:11 - annotate_overrides
+   info - The member 'error' overrides an inherited member but isn't annotated with '@override' - lib\core\utils\result.dart:65:19 - annotate_overrides
+  error - The getter 'value' isn't defined for the type 'double' - lib\features\analytics\presentation\widgets\charts\animated_line_chart.dart:50:45 - undefined_getter
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:16:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:17:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:20:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:21:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:22:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:23:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:24:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:25:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:26:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:42:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:45:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:46:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:47:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:61:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:62:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:63:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:66:6 - invalid_annotation_target
+warning - The annotation 'JsonKey.new' can only be used on fields or getters - lib\features\meetings\data\models\meeting_dto.dart:67:6 - invalid_annotation_target
+

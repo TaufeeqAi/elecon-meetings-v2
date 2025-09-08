@@ -1,0 +1,33 @@
+[tool.poetry]
+name = "elecon-meetings-backend"
+version = "0.1.0"
+description = "FastAPI backend for Elecon Meetings"
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.116.1"
+uvicorn = {extras = ["standard"], version = "^0.35.0"}
+sqlalchemy = "^2.0.43"
+alembic = "^1.16.5"
+psycopg2-binary = "^2.9.10"
+pydantic = "^2.11.7"
+pydantic-settings = "^2.10.1"
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+python-dotenv = "^1.1.1"
+email-validator = "^2.3.0"
+anyio = "^4.10.0"
+greenlet = "^3.0.0"
+
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.2"
+httpx = "^0.28.0"
+mypy = "^1.10.1"
+ruff = "^0.5.5"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,12 @@
+targets:
+  $default:
+    sources:
+      include:
+        - lib/**
+      exclude:
+        - lib/**.freezed.dart
+        - lib/**.g.dart
+        - lib/**.mocks.dart
+        - lib/features/auth/presentation/**/*
+        - lib/features/**/presentation/**/*
+        - test/**
