@@ -1,61 +1,96 @@
+import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:elecon_meetings/core/storage/secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '../models/user_dto.dart';
 
 abstract class AuthLocalDataSource {
   Future<bool> authenticateWithBiometrics();
   Future<bool> checkBiometricAvailability();
-  Future<void> saveToken(String token);
-  Future<String?> getToken();
-  Future<void> deleteToken();
+  Future<void> saveAccessToken(String token);
+  Future<void> saveRefreshToken(String token);
+  Future<void> saveUser(UserDto user);
+  Future<String?> getAccessToken();
+  Future<String?> getRefreshToken();
+  Future<UserDto?> getUser();
+  Future<void> clearAll();
 }
 
 @Injectable(as: AuthLocalDataSource)
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   final SecureStorage secureStorage;
-  String? _mockToken; // For mock implementation
+  final LocalAuthentication auth;
 
-  AuthLocalDataSourceImpl({required this.secureStorage});
+  AuthLocalDataSourceImpl({
+    required this.secureStorage,
+    required this.auth,
+  });
+
+  static const _userKey = 'user_data';
 
   @override
   Future<bool> authenticateWithBiometrics() async {
-    // Mock implementation for testing
-    await Future.delayed(Duration(milliseconds: 300)); // Simulate processing delay
-    // For mock, let's assume biometric authentication is available and successful
-    return true;
+    // Skip biometric authentication on web platform
+    if (kIsWeb) {
+      return true; // Auto-approve on web
+    }
+
+    final canAuthenticate = await checkBiometricAvailability();
+    if (!canAuthenticate) return false;
+
+    return await auth.authenticate(
+      localizedReason: 'Please authenticate to proceed',
+      options: const AuthenticationOptions(
+        stickyAuth: true,
+      ),
+    );
   }
 
   @override
   Future<bool> checkBiometricAvailability() async {
-    // Mock implementation for testing
-    await Future.delayed(Duration(milliseconds: 200)); // Simulate processing delay
-    // For mock, let's assume biometric authentication is available
-    return true;
+    // Biometrics not available on web
+    if (kIsWeb) {
+      return false;
+    }
+    
+    return await auth.canCheckBiometrics;
   }
 
   @override
-  Future<void> saveToken(String token) async {
-    // Mock implementation for testing
-    await Future.delayed(Duration(milliseconds: 100)); // Simulate storage delay
-    _mockToken = token;
-    // In a real implementation, you would save to secure storage:
-    // await secureStorage.saveAccessToken(token);
+  Future<void> saveAccessToken(String token) async {
+    await secureStorage.saveAccessToken(token);
   }
 
   @override
-  Future<String?> getToken() async {
-    // Mock implementation for testing
-    await Future.delayed(Duration(milliseconds: 100)); // Simulate retrieval delay
-    return _mockToken;
-    // In a real implementation, you would retrieve from secure storage:
-    // return await secureStorage.getAccessToken();
+  Future<void> saveRefreshToken(String token) async {
+    await secureStorage.saveRefreshToken(token);
   }
 
   @override
-  Future<void> deleteToken() async {
-    // Mock implementation for testing
-    await Future.delayed(Duration(milliseconds: 100)); // Simulate deletion delay
-    _mockToken = null;
-    // In a real implementation, you would delete from secure storage:
-    // await secureStorage.clearTokens();
+  Future<void> saveUser(UserDto user) async {
+    await secureStorage.write(_userKey, jsonEncode(user.toJson()));
+  }
+
+  @override
+  Future<String?> getAccessToken() async {
+    return await secureStorage.getAccessToken();
+  }
+
+  @override
+  Future<String?> getRefreshToken() async {
+    return await secureStorage.getRefreshToken();
+  }
+
+  @override
+  Future<UserDto?> getUser() async {
+    final userJson = await secureStorage.read(_userKey);
+    if (userJson == null) return null;
+    return UserDto.fromJson(jsonDecode(userJson));
+  }
+
+  @override
+  Future<void> clearAll() async {
+    await secureStorage.clearAll();
   }
 }

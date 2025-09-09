@@ -1,4 +1,3 @@
-// lib/core/network/api_client.dart
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -166,41 +165,45 @@ class ApiClient {
 
   // Handle Dio errors
   Exception _handleDioError(DioException error) {
+    final responseData = error.response?.data;
+    String errorMessage = 'Something went wrong';
+
+    // Check if the response body contains a specific error message from the backend
+    if (responseData is Map<String, dynamic> &&
+        responseData.containsKey('detail')) {
+      errorMessage = responseData['detail'].toString();
+    }
+
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
         return ApiException(
-          message: 'Connection timeout',
+          message: 'Connection timed out. Please try again.',
           statusCode: 0,
           type: ApiExceptionType.timeout,
         );
       case DioExceptionType.badResponse:
         return ServerException(
-          message: 'Server error: ${error.response?.statusCode}',
+          message: errorMessage,
           statusCode: error.response?.statusCode ?? 500,
         );
       case DioExceptionType.cancel:
         return ApiException(
-          message: 'Request cancelled',
+          message: 'Request was cancelled.',
           statusCode: 0,
           type: ApiExceptionType.cancel,
         );
       case DioExceptionType.badCertificate:
-        return ApiException(
-          message: 'Bad certificate',
-          statusCode: 0,
-          type: ApiExceptionType.network,
-        );
       case DioExceptionType.connectionError:
         return ApiException(
-          message: 'Connection error',
+          message: 'Network error. Check your internet connection.',
           statusCode: 0,
           type: ApiExceptionType.network,
         );
       case DioExceptionType.unknown:
         return ApiException(
-          message: 'Unknown error',
+          message: errorMessage,
           statusCode: 0,
           type: ApiExceptionType.unknown,
         );

@@ -11,3 +11,5 @@ backend/GEMINI.md
 backend/.env
 .env
 .root_venv
+
+notes/

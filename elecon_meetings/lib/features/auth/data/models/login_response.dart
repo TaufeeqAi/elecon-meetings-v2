@@ -1,5 +1,3 @@
-// lib/features/auth/data/models/login_response.dart
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'user_dto.dart';
 
@@ -9,10 +7,10 @@ part 'login_response.g.dart';
 @freezed
 class LoginResponse with _$LoginResponse {
   const factory LoginResponse({
-    required String accessToken,
-    required String refreshToken,
-    required int expiresIn,
-    required String tokenType,
+    @JsonKey(name: 'access_token') required String accessToken,
+    @JsonKey(name: 'refresh_token') required String refreshToken,
+    @JsonKey(name: 'expires_in') required int expiresIn,
+    @JsonKey(name: 'token_type') required String tokenType,
     required UserDto user,
   }) = _LoginResponse;
 

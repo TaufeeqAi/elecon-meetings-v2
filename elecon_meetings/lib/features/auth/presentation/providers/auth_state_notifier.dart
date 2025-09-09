@@ -1,14 +1,19 @@
-// lib/features/auth/presentation/providers/auth_state_notifier.dart
-
+import 'package:dartz/dartz.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import '../../domain/usecases/login_usecase.dart';
-import '../../domain/usecases/register_usecase.dart';
-import '../../domain/usecases/logout_usecase.dart';
-import '../../domain/usecases/biometric_auth_usecase.dart';
-import '../../domain/usecases/reset_password_usecase.dart';
-import '../../../../core/usecases/usecase.dart';
-import 'auth_provider.dart';
 
+import '../../../../core/error/failures.dart';
+import '../../../../core/usecases/usecase.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/usecases/biometric_auth_usecase.dart';
+import '../../domain/usecases/login_usecase.dart';
+import '../../domain/usecases/logout_usecase.dart';
+import '../../domain/usecases/refresh_token_usecase.dart';
+import '../../domain/usecases/register_usecase.dart';
+import '../../domain/usecases/reset_password_usecase.dart';
+import '../providers/auth_provider.dart'; // Make sure this import is correct
+
+/// Manages the authentication state of the application.
 class AuthStateNotifier extends StateNotifier<AuthState> {
   final LoginUseCase _loginUseCase;
   final RegisterUseCase _registerUseCase;
@@ -16,6 +21,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   final BiometricAuthUseCase _biometricAuthUseCase;
   final CheckBiometricAvailabilityUseCase _checkBiometricAvailabilityUseCase;
   final ResetPasswordUseCase _resetPasswordUseCase;
+  final RefreshTokenUseCase _refreshTokenUseCase;
 
   AuthStateNotifier({
     required LoginUseCase loginUseCase,
@@ -23,24 +29,30 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     required LogoutUseCase logoutUseCase,
     required BiometricAuthUseCase biometricAuthUseCase,
     required CheckBiometricAvailabilityUseCase
-    checkBiometricAvailabilityUseCase,
+        checkBiometricAvailabilityUseCase,
     required ResetPasswordUseCase resetPasswordUseCase,
-  }) : _loginUseCase = loginUseCase,
-       _registerUseCase = registerUseCase,
-       _logoutUseCase = logoutUseCase,
-       _biometricAuthUseCase = biometricAuthUseCase,
-       _checkBiometricAvailabilityUseCase = checkBiometricAvailabilityUseCase,
-       _resetPasswordUseCase = resetPasswordUseCase,
-       super(const AuthState());
+    required RefreshTokenUseCase refreshTokenUseCase,
+  })  : _loginUseCase = loginUseCase,
+        _registerUseCase = registerUseCase,
+        _logoutUseCase = logoutUseCase,
+        _biometricAuthUseCase = biometricAuthUseCase,
+        _checkBiometricAvailabilityUseCase = checkBiometricAvailabilityUseCase,
+        _resetPasswordUseCase = resetPasswordUseCase,
+        _refreshTokenUseCase = refreshTokenUseCase,
+        super(const AuthState());
 
-  // Initialize auth state
+  /// Initializes the authentication state.
+  /// Checks for biometric availability and attempts to load a cached user.
   Future<void> initialize() async {
     await _checkBiometricAvailability();
-    // Check if user is already authenticated
-    // This would typically load from secure storage
+    // TODO: Implement logic to load a user from a secure storage solution
+    // final cachedUser = await localDataSource.getCachedUser();
+    // if (cachedUser != null) {
+    //   state = state.copyWith(user: cachedUser, isAuthenticated: true);
+    // }
   }
 
-  // Login with email and password
+  /// Logs in a user with email and password.
   Future<void> login({
     required String email,
     required String password,
@@ -53,28 +65,17 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     final params = LoginParams(
       email: email,
       password: password,
+      rememberMe: rememberMe,
       deviceId: deviceId,
       deviceName: deviceName,
     );
 
     final result = await _loginUseCase(params);
 
-    result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-        isAuthenticated: false,
-      ),
-      (user) => state = state.copyWith(
-        isLoading: false,
-        user: user,
-        isAuthenticated: true,
-        error: null,
-      ),
-    );
+    _updateStateFromAuthResult(result);
   }
 
-  // Register new user
+  /// Registers a new user.
   Future<void> register({
     required String email,
     required String password,
@@ -100,35 +101,22 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
     final result = await _registerUseCase(params);
 
-    result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-        isAuthenticated: false,
-      ),
-      (user) => state = state.copyWith(
-        isLoading: false,
-        user: user,
-        isAuthenticated: true,
-        error: null,
-      ),
-    );
+    _updateStateFromAuthResult(result);
   }
 
-  // Logout
+  /// Logs out the current user.
   Future<void> logout() async {
-    state = state.copyWith(isLoading: true);
-
+    state = state.copyWith(isLoading: true, error: null);
     final result = await _logoutUseCase(NoParams());
 
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
+      (failure) => state = state.copyWith(
+          isLoading: false, error: _mapFailureToMessage(failure)),
       (_) => state = const AuthState(),
     );
   }
 
-  // Biometric authentication
+  /// Performs biometric authentication.
   Future<void> authenticateWithBiometrics() async {
     if (!state.biometricAvailable || !state.biometricEnabled) {
       state = state.copyWith(
@@ -142,12 +130,17 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     final result = await _biometricAuthUseCase(NoParams());
 
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
+      (failure) => state = state.copyWith(
+          isLoading: false, error: _mapFailureToMessage(failure)),
       (success) {
         if (success) {
-          // Load user data from secure storage after successful biometric auth
-          _loadUserFromStorage();
+          // TODO: Load user data from secure storage after successful biometric auth
+          // This ensures the user object is available in the state
+          state = state.copyWith(
+            isLoading: false,
+            isAuthenticated: success,
+            error: null,
+          );
         } else {
           state = state.copyWith(
             isLoading: false,
@@ -158,41 +151,96 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     );
   }
 
-  // Check biometric availability
+  /// Checks if the device has biometric capability.
   Future<void> _checkBiometricAvailability() async {
     final result = await _checkBiometricAvailabilityUseCase(NoParams());
     result.fold(
-      (failure) => state = state.copyWith(biometricAvailable: false),
+      (failure) {
+        if (kDebugMode) {
+          print('Biometric check failed: ${_mapFailureToMessage(failure)}');
+        }
+        state = state.copyWith(biometricAvailable: false);
+      },
       (available) => state = state.copyWith(biometricAvailable: available),
     );
   }
 
-  // Load user from storage (placeholder - implement based on your storage solution)
-  Future<void> _loadUserFromStorage() async {
-    // Implementation would load user data from secure storage
-    // and update the state accordingly
+  /// Refreshes the access token using the refresh token.
+  Future<void> refreshToken() async {
+    final result = await _refreshTokenUseCase(NoParams());
+    result.fold(
+      (failure) => state = state.copyWith(
+        error: _mapFailureToMessage(failure),
+      ),
+      (newToken) {
+        if (kDebugMode) {
+          print('Token refreshed successfully. New token: $newToken');
+        }
+        // State update might not be needed here as a new token does not change the user object
+      },
+    );
   }
 
-  // Clear error
+  /// Sends a password reset email.
+  Future<void> resetPassword(String email) async {
+    state = state.copyWith(isLoading: true, error: null);
+    final result = await _resetPasswordUseCase(email);
+    result.fold(
+      (failure) {
+        state = state.copyWith(
+          isLoading: false,
+          error: _mapFailureToMessage(failure),
+        );
+      },
+      (_) {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Password reset link sent to $email.',
+        );
+      },
+    );
+  }
+
+  /// Clears the current error message from the state.
   void clearError() {
     state = state.copyWith(error: null);
   }
 
-  // Enable/disable biometric authentication
+  /// Toggles the local biometric enabled setting.
   void setBiometricEnabled(bool enabled) {
     state = state.copyWith(biometricEnabled: enabled);
   }
 
-  // Reset password
-  Future<void> resetPassword(String email) async {
-    state = state.copyWith(isLoading: true, error: null);
-
-    final result = await _resetPasswordUseCase(email);
-
+  /// Helper function to update the state based on the result of a login or register use case.
+  void _updateStateFromAuthResult(Either<Failure, UserEntity> result) {
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
-      (_) => state = state.copyWith(isLoading: false, error: null),
+      (failure) {
+        state = state.copyWith(
+          isLoading: false,
+          isAuthenticated: false,
+          error: _mapFailureToMessage(failure),
+        );
+      },
+      (user) {
+        state = state.copyWith(
+          isLoading: false,
+          isAuthenticated: true,
+          user: user,
+          error: null,
+        );
+      },
     );
+  }
+
+  String _mapFailureToMessage(Failure failure) {
+    if (failure is ServerFailure) {
+      return failure.message;
+    } else if (failure is CacheFailure) {
+      return failure.message;
+    } else if (failure is AuthFailure) {
+      return failure.message;
+    } else {
+      return 'An unexpected error occurred.';
+    }
   }
 }

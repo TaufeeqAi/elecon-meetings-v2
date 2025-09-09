@@ -51,8 +51,9 @@ class Environment {
 
   // Development Configuration
   static const Map<String, dynamic> _developmentConfig = {
-    'apiBaseUrl': 'https://dev-api.elecon.com/v1',
-    'wsBaseUrl': 'wss://dev-ws.elecon.com',
+    // Use the local FastAPI server URL for development
+    'apiBaseUrl': 'http://localhost:8000/api/v1',
+    'wsBaseUrl': 'ws://localhost:8000/ws/api/v1',
     'enableLogging': true,
     'enableDebugMode': true,
     'enableAnalytics': false,

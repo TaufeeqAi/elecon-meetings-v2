@@ -1,5 +1,3 @@
-// lib/features/auth/presentation/providers/auth_provider.dart
-
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../injection.dart';
 import '../../domain/entities/user_entity.dart';
@@ -8,6 +6,7 @@ import '../../domain/usecases/register_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/biometric_auth_usecase.dart';
 import '../../domain/usecases/reset_password_usecase.dart';
+import '../../domain/usecases/refresh_token_usecase.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state_notifier.dart';
 
@@ -33,12 +32,17 @@ final biometricAuthUseCaseProvider = Provider<BiometricAuthUseCase>((ref) {
   return BiometricAuthUseCase(ref.watch(authRepositoryProvider));
 });
 
-final checkBiometricAvailabilityUseCaseProvider = Provider<CheckBiometricAvailabilityUseCase>((ref) {
+final checkBiometricAvailabilityUseCaseProvider =
+    Provider<CheckBiometricAvailabilityUseCase>((ref) {
   return CheckBiometricAvailabilityUseCase(ref.watch(authRepositoryProvider));
 });
 
 final resetPasswordUseCaseProvider = Provider<ResetPasswordUseCase>((ref) {
   return ResetPasswordUseCase(ref.watch(authRepositoryProvider));
+});
+
+final refreshTokenUseCaseProvider = Provider<RefreshTokenUseCase>((ref) {
+  return RefreshTokenUseCase(ref.watch(authRepositoryProvider));
 });
 
 // Auth State
@@ -81,17 +85,18 @@ class AuthState {
 // Providers
 final authStateNotifierProvider =
     StateNotifierProvider<AuthStateNotifier, AuthState>((ref) {
-      return AuthStateNotifier(
-        loginUseCase: ref.watch(loginUseCaseProvider),
-        registerUseCase: ref.watch(registerUseCaseProvider),
-        logoutUseCase: ref.watch(logoutUseCaseProvider),
-        biometricAuthUseCase: ref.watch(biometricAuthUseCaseProvider),
-        checkBiometricAvailabilityUseCase: ref.watch(
-          checkBiometricAvailabilityUseCaseProvider,
-        ),
-        resetPasswordUseCase: ref.watch(resetPasswordUseCaseProvider),
-      );
-    });
+  return AuthStateNotifier(
+    loginUseCase: ref.watch(loginUseCaseProvider),
+    registerUseCase: ref.watch(registerUseCaseProvider),
+    logoutUseCase: ref.watch(logoutUseCaseProvider),
+    biometricAuthUseCase: ref.watch(biometricAuthUseCaseProvider),
+    checkBiometricAvailabilityUseCase: ref.watch(
+      checkBiometricAvailabilityUseCaseProvider,
+    ),
+    resetPasswordUseCase: ref.watch(resetPasswordUseCaseProvider),
+    refreshTokenUseCase: ref.watch(refreshTokenUseCaseProvider),
+  );
+});
 
 // Convenience providers
 final authStateProvider = Provider<AuthState>((ref) {

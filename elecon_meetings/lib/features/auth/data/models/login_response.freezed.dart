@@ -20,9 +20,13 @@ LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$LoginResponse {
+  @JsonKey(name: 'access_token')
   String get accessToken => throw _privateConstructorUsedError;
+  @JsonKey(name: 'refresh_token')
   String get refreshToken => throw _privateConstructorUsedError;
+  @JsonKey(name: 'expires_in')
   int get expiresIn => throw _privateConstructorUsedError;
+  @JsonKey(name: 'token_type')
   String get tokenType => throw _privateConstructorUsedError;
   UserDto get user => throw _privateConstructorUsedError;
 
@@ -43,10 +47,10 @@ abstract class $LoginResponseCopyWith<$Res> {
       _$LoginResponseCopyWithImpl<$Res, LoginResponse>;
   @useResult
   $Res call(
-      {String accessToken,
-      String refreshToken,
-      int expiresIn,
-      String tokenType,
+      {@JsonKey(name: 'access_token') String accessToken,
+      @JsonKey(name: 'refresh_token') String refreshToken,
+      @JsonKey(name: 'expires_in') int expiresIn,
+      @JsonKey(name: 'token_type') String tokenType,
       UserDto user});
 
   $UserDtoCopyWith<$Res> get user;
@@ -117,10 +121,10 @@ abstract class _$$LoginResponseImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String accessToken,
-      String refreshToken,
-      int expiresIn,
-      String tokenType,
+      {@JsonKey(name: 'access_token') String accessToken,
+      @JsonKey(name: 'refresh_token') String refreshToken,
+      @JsonKey(name: 'expires_in') int expiresIn,
+      @JsonKey(name: 'token_type') String tokenType,
       UserDto user});
 
   @override
@@ -175,22 +179,26 @@ class __$$LoginResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$LoginResponseImpl implements _LoginResponse {
   const _$LoginResponseImpl(
-      {required this.accessToken,
-      required this.refreshToken,
-      required this.expiresIn,
-      required this.tokenType,
+      {@JsonKey(name: 'access_token') required this.accessToken,
+      @JsonKey(name: 'refresh_token') required this.refreshToken,
+      @JsonKey(name: 'expires_in') required this.expiresIn,
+      @JsonKey(name: 'token_type') required this.tokenType,
       required this.user});
 
   factory _$LoginResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$LoginResponseImplFromJson(json);
 
   @override
+  @JsonKey(name: 'access_token')
   final String accessToken;
   @override
+  @JsonKey(name: 'refresh_token')
   final String refreshToken;
   @override
+  @JsonKey(name: 'expires_in')
   final int expiresIn;
   @override
+  @JsonKey(name: 'token_type')
   final String tokenType;
   @override
   final UserDto user;
@@ -239,22 +247,26 @@ class _$LoginResponseImpl implements _LoginResponse {
 
 abstract class _LoginResponse implements LoginResponse {
   const factory _LoginResponse(
-      {required final String accessToken,
-      required final String refreshToken,
-      required final int expiresIn,
-      required final String tokenType,
+      {@JsonKey(name: 'access_token') required final String accessToken,
+      @JsonKey(name: 'refresh_token') required final String refreshToken,
+      @JsonKey(name: 'expires_in') required final int expiresIn,
+      @JsonKey(name: 'token_type') required final String tokenType,
       required final UserDto user}) = _$LoginResponseImpl;
 
   factory _LoginResponse.fromJson(Map<String, dynamic> json) =
       _$LoginResponseImpl.fromJson;
 
   @override
+  @JsonKey(name: 'access_token')
   String get accessToken;
   @override
+  @JsonKey(name: 'refresh_token')
   String get refreshToken;
   @override
+  @JsonKey(name: 'expires_in')
   int get expiresIn;
   @override
+  @JsonKey(name: 'token_type')
   String get tokenType;
   @override
   UserDto get user;

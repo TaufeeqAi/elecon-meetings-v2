@@ -36,13 +36,14 @@ class AuthRepositoryImpl implements AuthRepository {
         deviceName: deviceName,
       );
       final loginResponse = await remoteDataSource.login(loginRequest);
+
+      // Save tokens and user data locally
+      await localDataSource.saveAccessToken(loginResponse.accessToken);
+      await localDataSource.saveRefreshToken(loginResponse.refreshToken);
+      await localDataSource.saveUser(loginResponse.user);
+
       final userEntity = loginResponse.user.toEntity();
-      
-      // Save tokens and user data locally (mock implementation)
-      if (rememberMe) {
-        await localDataSource.saveToken(loginResponse.accessToken);
-      }
-      
+
       return Right(userEntity);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
@@ -78,6 +79,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(userEntity);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
+    } on CacheException catch (e) {
+      return Left(CacheFailure(message: e.message));
     }
   }
 
@@ -86,7 +89,7 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await remoteDataSource.logout();
       // Clear local storage
-      await localDataSource.deleteToken();
+      await localDataSource.clearAll();
       return const Right(null);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
@@ -99,7 +102,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final result = await localDataSource.authenticateWithBiometrics();
       return Right(result);
     } on PlatformException catch (e) {
-      return Left(PlatformFailure(message: e.message ?? 'An unknown platform error occurred'));
+      return Left(PlatformFailure(
+          message: e.message ?? 'An unknown platform error occurred'));
     }
   }
 
@@ -109,7 +113,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final result = await localDataSource.checkBiometricAvailability();
       return Right(result);
     } on PlatformException catch (e) {
-      return Left(PlatformFailure(message: e.message ?? 'An unknown platform error occurred'));
+      return Left(PlatformFailure(
+          message: e.message ?? 'An unknown platform error occurred'));
     }
   }
 
@@ -126,12 +131,20 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, String>> refreshToken() async {
     try {
-      final token = await remoteDataSource.refreshToken();
-      // Save new access token locally
-      await localDataSource.saveToken(token);
-      return Right(token);
+      final refreshToken = await localDataSource.getRefreshToken();
+      if (refreshToken == null) {
+        return Left(CacheFailure(message: 'No refresh token found.'));
+      }
+      final loginResponse = await remoteDataSource.refreshToken(refreshToken);
+      // Save new tokens locally
+      await localDataSource.saveAccessToken(loginResponse.accessToken);
+      await localDataSource.saveRefreshToken(loginResponse.refreshToken);
+      await localDataSource.saveUser(loginResponse.user);
+      return Right(loginResponse.accessToken);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
+    } on CacheException catch (e) {
+      return Left(CacheFailure(message: e.message));
     }
   }
 }

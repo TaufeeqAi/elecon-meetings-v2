@@ -1,17 +1,8 @@
-// insight_entity.dart
+// models/insight_entity.dart
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'insight_entity.freezed.dart';
 part 'insight_entity.g.dart';
-
-enum InsightType {
-  positive,
-  warning,
-  critical,
-  neutral,
-  recommendation,
-  trend,
-}
 
 @freezed
 class InsightEntity with _$InsightEntity {
@@ -28,4 +19,13 @@ class InsightEntity with _$InsightEntity {
 
   factory InsightEntity.fromJson(Map<String, dynamic> json) =>
       _$InsightEntityFromJson(json);
+}
+
+enum InsightType {
+  positive,
+  warning,
+  critical,
+  neutral,
+  recommendation,
+  trend,
 }

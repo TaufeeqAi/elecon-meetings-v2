@@ -1,11 +1,12 @@
-// lib/features/auth/domain/usecases/login_usecase.dart
-
 import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-import '../../../../core/usecases/usecase.dart';
+import 'package:elecon_meetings/core/error/failures.dart';
+import 'package:elecon_meetings/core/usecases/usecase.dart';
+import 'package:injectable/injectable.dart';
+
 import '../entities/user_entity.dart';
 import '../repositories/auth_repository.dart';
 
+@injectable
 class LoginUseCase implements UseCase<UserEntity, LoginParams> {
   final AuthRepository _repository;
 
