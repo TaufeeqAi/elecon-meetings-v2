@@ -11,7 +11,7 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/onboarding_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
-import '../../features/dashboard/presentation/pages/attendee_dashboard.dart';
+import '../../features/dashboard/presentation/pages/dynamic_dashboard.dart';
 
 // Providers
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -69,7 +69,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'dashboard',
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
-              child: const AttendeeDashboard(),
+              child: const DynamicDashboard(),
             ),
           ),
 
