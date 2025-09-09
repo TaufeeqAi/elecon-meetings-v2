@@ -10,9 +10,9 @@ class LoginRequest with _$LoginRequest {
   const factory LoginRequest({
     required String email,
     required String password,
-    @Default(false) bool rememberMe,
-    String? deviceId,
-    String? deviceName,
+    @JsonKey(name: 'remember_me') @Default(false) bool rememberMe,
+    @JsonKey(name: 'device_id') String? deviceId,
+    @JsonKey(name: 'device_name') String? deviceName,
   }) = _LoginRequest;
 
   factory LoginRequest.fromJson(Map<String, dynamic> json) =>

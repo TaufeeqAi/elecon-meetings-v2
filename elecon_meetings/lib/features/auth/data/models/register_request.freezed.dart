@@ -22,11 +22,16 @@ RegisterRequest _$RegisterRequestFromJson(Map<String, dynamic> json) {
 mixin _$RegisterRequest {
   String get email => throw _privateConstructorUsedError;
   String get password => throw _privateConstructorUsedError;
-  String get firstName => throw _privateConstructorUsedError;
-  String get lastName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'full_name')
+  String get fullName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'organization_name')
   String get organizationName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'confirm_password')
+  String get confirmPassword => throw _privateConstructorUsedError;
+  String get username => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
   String? get phoneNumber => throw _privateConstructorUsedError;
+  @JsonKey(name: 'department_id')
   String? get departmentId => throw _privateConstructorUsedError;
 
   /// Serializes this RegisterRequest to a JSON map.
@@ -48,12 +53,13 @@ abstract class $RegisterRequestCopyWith<$Res> {
   $Res call(
       {String email,
       String password,
-      String firstName,
-      String lastName,
-      String organizationName,
+      @JsonKey(name: 'full_name') String fullName,
+      @JsonKey(name: 'organization_name') String organizationName,
+      @JsonKey(name: 'confirm_password') String confirmPassword,
+      String username,
       String role,
       String? phoneNumber,
-      String? departmentId});
+      @JsonKey(name: 'department_id') String? departmentId});
 }
 
 /// @nodoc
@@ -73,9 +79,10 @@ class _$RegisterRequestCopyWithImpl<$Res, $Val extends RegisterRequest>
   $Res call({
     Object? email = null,
     Object? password = null,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? fullName = null,
     Object? organizationName = null,
+    Object? confirmPassword = null,
+    Object? username = null,
     Object? role = null,
     Object? phoneNumber = freezed,
     Object? departmentId = freezed,
@@ -89,17 +96,21 @@ class _$RegisterRequestCopyWithImpl<$Res, $Val extends RegisterRequest>
           ? _value.password
           : password // ignore: cast_nullable_to_non_nullable
               as String,
-      firstName: null == firstName
-          ? _value.firstName
-          : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
-          ? _value.lastName
-          : lastName // ignore: cast_nullable_to_non_nullable
+      fullName: null == fullName
+          ? _value.fullName
+          : fullName // ignore: cast_nullable_to_non_nullable
               as String,
       organizationName: null == organizationName
           ? _value.organizationName
           : organizationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      confirmPassword: null == confirmPassword
+          ? _value.confirmPassword
+          : confirmPassword // ignore: cast_nullable_to_non_nullable
+              as String,
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
       role: null == role
           ? _value.role
@@ -128,12 +139,13 @@ abstract class _$$RegisterRequestImplCopyWith<$Res>
   $Res call(
       {String email,
       String password,
-      String firstName,
-      String lastName,
-      String organizationName,
+      @JsonKey(name: 'full_name') String fullName,
+      @JsonKey(name: 'organization_name') String organizationName,
+      @JsonKey(name: 'confirm_password') String confirmPassword,
+      String username,
       String role,
       String? phoneNumber,
-      String? departmentId});
+      @JsonKey(name: 'department_id') String? departmentId});
 }
 
 /// @nodoc
@@ -151,9 +163,10 @@ class __$$RegisterRequestImplCopyWithImpl<$Res>
   $Res call({
     Object? email = null,
     Object? password = null,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? fullName = null,
     Object? organizationName = null,
+    Object? confirmPassword = null,
+    Object? username = null,
     Object? role = null,
     Object? phoneNumber = freezed,
     Object? departmentId = freezed,
@@ -167,17 +180,21 @@ class __$$RegisterRequestImplCopyWithImpl<$Res>
           ? _value.password
           : password // ignore: cast_nullable_to_non_nullable
               as String,
-      firstName: null == firstName
-          ? _value.firstName
-          : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
-          ? _value.lastName
-          : lastName // ignore: cast_nullable_to_non_nullable
+      fullName: null == fullName
+          ? _value.fullName
+          : fullName // ignore: cast_nullable_to_non_nullable
               as String,
       organizationName: null == organizationName
           ? _value.organizationName
           : organizationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      confirmPassword: null == confirmPassword
+          ? _value.confirmPassword
+          : confirmPassword // ignore: cast_nullable_to_non_nullable
+              as String,
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
       role: null == role
           ? _value.role
@@ -201,12 +218,13 @@ class _$RegisterRequestImpl implements _RegisterRequest {
   const _$RegisterRequestImpl(
       {required this.email,
       required this.password,
-      required this.firstName,
-      required this.lastName,
-      required this.organizationName,
+      @JsonKey(name: 'full_name') required this.fullName,
+      @JsonKey(name: 'organization_name') required this.organizationName,
+      @JsonKey(name: 'confirm_password') required this.confirmPassword,
+      required this.username,
       this.role = 'attendee',
       this.phoneNumber,
-      this.departmentId});
+      @JsonKey(name: 'department_id') this.departmentId});
 
   factory _$RegisterRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$RegisterRequestImplFromJson(json);
@@ -216,22 +234,28 @@ class _$RegisterRequestImpl implements _RegisterRequest {
   @override
   final String password;
   @override
-  final String firstName;
+  @JsonKey(name: 'full_name')
+  final String fullName;
   @override
-  final String lastName;
-  @override
+  @JsonKey(name: 'organization_name')
   final String organizationName;
+  @override
+  @JsonKey(name: 'confirm_password')
+  final String confirmPassword;
+  @override
+  final String username;
   @override
   @JsonKey()
   final String role;
   @override
   final String? phoneNumber;
   @override
+  @JsonKey(name: 'department_id')
   final String? departmentId;
 
   @override
   String toString() {
-    return 'RegisterRequest(email: $email, password: $password, firstName: $firstName, lastName: $lastName, organizationName: $organizationName, role: $role, phoneNumber: $phoneNumber, departmentId: $departmentId)';
+    return 'RegisterRequest(email: $email, password: $password, fullName: $fullName, organizationName: $organizationName, confirmPassword: $confirmPassword, username: $username, role: $role, phoneNumber: $phoneNumber, departmentId: $departmentId)';
   }
 
   @override
@@ -242,12 +266,14 @@ class _$RegisterRequestImpl implements _RegisterRequest {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.password, password) ||
                 other.password == password) &&
-            (identical(other.firstName, firstName) ||
-                other.firstName == firstName) &&
-            (identical(other.lastName, lastName) ||
-                other.lastName == lastName) &&
+            (identical(other.fullName, fullName) ||
+                other.fullName == fullName) &&
             (identical(other.organizationName, organizationName) ||
                 other.organizationName == organizationName) &&
+            (identical(other.confirmPassword, confirmPassword) ||
+                other.confirmPassword == confirmPassword) &&
+            (identical(other.username, username) ||
+                other.username == username) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.phoneNumber, phoneNumber) ||
                 other.phoneNumber == phoneNumber) &&
@@ -257,8 +283,17 @@ class _$RegisterRequestImpl implements _RegisterRequest {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, email, password, firstName,
-      lastName, organizationName, role, phoneNumber, departmentId);
+  int get hashCode => Object.hash(
+      runtimeType,
+      email,
+      password,
+      fullName,
+      organizationName,
+      confirmPassword,
+      username,
+      role,
+      phoneNumber,
+      departmentId);
 
   /// Create a copy of RegisterRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -281,11 +316,14 @@ abstract class _RegisterRequest implements RegisterRequest {
   const factory _RegisterRequest(
       {required final String email,
       required final String password,
-      required final String firstName,
-      required final String lastName,
+      @JsonKey(name: 'full_name') required final String fullName,
+      @JsonKey(name: 'organization_name')
       required final String organizationName,
+      @JsonKey(name: 'confirm_password') required final String confirmPassword,
+      required final String username,
       final String role,
       final String? phoneNumber,
+      @JsonKey(name: 'department_id')
       final String? departmentId}) = _$RegisterRequestImpl;
 
   factory _RegisterRequest.fromJson(Map<String, dynamic> json) =
@@ -296,16 +334,22 @@ abstract class _RegisterRequest implements RegisterRequest {
   @override
   String get password;
   @override
-  String get firstName;
+  @JsonKey(name: 'full_name')
+  String get fullName;
   @override
-  String get lastName;
-  @override
+  @JsonKey(name: 'organization_name')
   String get organizationName;
+  @override
+  @JsonKey(name: 'confirm_password')
+  String get confirmPassword;
+  @override
+  String get username;
   @override
   String get role;
   @override
   String? get phoneNumber;
   @override
+  @JsonKey(name: 'department_id')
   String? get departmentId;
 
   /// Create a copy of RegisterRequest

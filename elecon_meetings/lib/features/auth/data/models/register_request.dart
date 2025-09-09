@@ -10,12 +10,13 @@ class RegisterRequest with _$RegisterRequest {
   const factory RegisterRequest({
     required String email,
     required String password,
-    required String firstName,
-    required String lastName,
-    required String organizationName,
+    @JsonKey(name: 'full_name') required String fullName,
+    @JsonKey(name: 'organization_name') required String organizationName,
+    @JsonKey(name: 'confirm_password') required String confirmPassword,
+    required String username,
     @Default('attendee') String role,
     String? phoneNumber,
-    String? departmentId,
+    @JsonKey(name: 'department_id') String? departmentId,
   }) = _RegisterRequest;
 
   factory RegisterRequest.fromJson(Map<String, dynamic> json) =>

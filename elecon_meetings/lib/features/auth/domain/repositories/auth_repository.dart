@@ -17,9 +17,11 @@ abstract class AuthRepository {
     required String firstName,
     required String lastName,
     required String organizationName,
+    required String username,
     String role = 'attendee',
     String? phoneNumber,
     String? departmentId,
+    String? confirmPassword,
   });
 
   Future<Either<Failure, void>> logout();

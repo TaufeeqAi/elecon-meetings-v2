@@ -8,6 +8,8 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'app.dart';
 import 'core/config/environment.dart';
 import 'injection.dart';
+import 'core/network/api_client.dart';
+import 'core/network/interceptors/auth_interceptor.dart';
 
 import 'core/error/error_handler.dart';
 import 'core/utils/helpers/platform_helper.dart';
@@ -20,6 +22,10 @@ void main() async {
 
   // Initialize environment configuration
   await Environment.initialize();
+
+  // Initialize API client with auth interceptor
+  final authInterceptor = getIt<AuthInterceptor>();
+  getIt<ApiClient>().initialize(authInterceptor);
 
   // Configure platform-specific settings
   await _configurePlatform();

@@ -6,6 +6,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../config/app_config.dart';
 import '../error/exceptions.dart';
 import 'interceptors/auth_interceptor.dart';
+import 'interceptors/cors_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 
@@ -37,6 +38,10 @@ class ApiClient {
       ),
     );
 
+    if (kDebugMode) {
+      debugPrint('API Client initialized with base URL: ${AppConfig.baseUrl}');
+    }
+
     _setupInterceptors();
   }
 
@@ -46,6 +51,7 @@ class ApiClient {
 
     // Add interceptors in order
     _dio.interceptors.addAll([
+      CorsInterceptor(), // Add CORS interceptor first
       _authInterceptor,
       RetryInterceptor(),
       LoggingInterceptor(),
@@ -60,6 +66,10 @@ class ApiClient {
           maxWidth: 90,
         ),
     ]);
+    
+    if (kDebugMode) {
+      debugPrint('API Client interceptors setup completed');
+    }
   }
 
   // Generic GET method
@@ -70,13 +80,32 @@ class ApiClient {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.get<T>(
+      if (kDebugMode) {
+        debugPrint('Making GET request to: $path');
+        debugPrint('Full URL: ${_dio.options.baseUrl}$path');
+      }
+      
+      final response = await _dio.get<T>(
         path,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
+      
+      if (kDebugMode) {
+        debugPrint('GET request successful. Status code: ${response.statusCode}');
+      }
+      
+      return response;
     } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('GET request failed: ${e.message}');
+        debugPrint('Request URL: ${e.requestOptions.uri}');
+        if (e.response != null) {
+          debugPrint('Response status code: ${e.response?.statusCode}');
+          debugPrint('Response data: ${e.response?.data}');
+        }
+      }
       throw _handleDioError(e);
     }
   }
@@ -90,14 +119,46 @@ class ApiClient {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.post<T>(
+      if (kDebugMode) {
+        debugPrint('Making POST request to: $path');
+        debugPrint('Full URL: ${_dio.options.baseUrl}$path');
+        debugPrint('Request data: $data');
+      }
+      
+      final response = await _dio.post<T>(
         path,
         data: data,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
+      
+      if (kDebugMode) {
+        debugPrint('POST request successful. Status code: ${response.statusCode}');
+      }
+      
+      return response;
     } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('POST request failed: ${e.message}');
+        debugPrint('Request URL: ${e.requestOptions.uri}');
+        if (e.response != null) {
+          debugPrint('Response status code: ${e.response?.statusCode}');
+          debugPrint('Response data: ${e.response?.data}');
+        }
+        // Check for CORS-related errors
+        if (e.error?.toString().contains('XMLHttpRequest') == true) {
+          debugPrint('This might be a CORS issue. Check your backend CORS configuration.');
+          debugPrint('Try adding the following to your FastAPI backend:');
+          debugPrint('app.add_middleware(');
+          debugPrint('    CORSMiddleware,');
+          debugPrint('    allow_origins=["*"],');
+          debugPrint('    allow_credentials=True,');
+          debugPrint('    allow_methods=["*"],');
+          debugPrint('    allow_headers=["*"],');
+          debugPrint(')');
+        }
+      }
       throw _handleDioError(e);
     }
   }
@@ -111,14 +172,41 @@ class ApiClient {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.put<T>(
+      if (kDebugMode) {
+        debugPrint('Making PUT request to: $path');
+        debugPrint('Full URL: ${_dio.options.baseUrl}$path');
+      }
+      
+      final response = await _dio.put<T>(
         path,
         data: data,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
+      
+      if (kDebugMode) {
+        debugPrint('PUT request successful. Status code: ${response.statusCode}');
+      }
+      
+      return response;
     } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('PUT request failed: ${e.message}');
+        debugPrint('Request URL: ${e.requestOptions.uri}');
+        // Check for CORS-related errors
+        if (e.error?.toString().contains('XMLHttpRequest') == true) {
+          debugPrint('This might be a CORS issue. Check your backend CORS configuration.');
+          debugPrint('Try adding the following to your FastAPI backend:');
+          debugPrint('app.add_middleware(');
+          debugPrint('    CORSMiddleware,');
+          debugPrint('    allow_origins=["*"],');
+          debugPrint('    allow_credentials=True,');
+          debugPrint('    allow_methods=["*"],');
+          debugPrint('    allow_headers=["*"],');
+          debugPrint(')');
+        }
+      }
       throw _handleDioError(e);
     }
   }
@@ -131,13 +219,40 @@ class ApiClient {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.delete<T>(
+      if (kDebugMode) {
+        debugPrint('Making DELETE request to: $path');
+        debugPrint('Full URL: ${_dio.options.baseUrl}$path');
+      }
+      
+      final response = await _dio.delete<T>(
         path,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
+      
+      if (kDebugMode) {
+        debugPrint('DELETE request successful. Status code: ${response.statusCode}');
+      }
+      
+      return response;
     } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('DELETE request failed: ${e.message}');
+        debugPrint('Request URL: ${e.requestOptions.uri}');
+        // Check for CORS-related errors
+        if (e.error?.toString().contains('XMLHttpRequest') == true) {
+          debugPrint('This might be a CORS issue. Check your backend CORS configuration.');
+          debugPrint('Try adding the following to your FastAPI backend:');
+          debugPrint('app.add_middleware(');
+          debugPrint('    CORSMiddleware,');
+          debugPrint('    allow_origins=["*"],');
+          debugPrint('    allow_credentials=True,');
+          debugPrint('    allow_methods=["*"],');
+          debugPrint('    allow_headers=["*"],');
+          debugPrint(')');
+        }
+      }
       throw _handleDioError(e);
     }
   }
@@ -151,14 +266,41 @@ class ApiClient {
     CancelToken? cancelToken,
   }) async {
     try {
-      return await _dio.patch<T>(
+      if (kDebugMode) {
+        debugPrint('Making PATCH request to: $path');
+        debugPrint('Full URL: ${_dio.options.baseUrl}$path');
+      }
+      
+      final response = await _dio.patch<T>(
         path,
         data: data,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
+      
+      if (kDebugMode) {
+        debugPrint('PATCH request successful. Status code: ${response.statusCode}');
+      }
+      
+      return response;
     } on DioException catch (e) {
+      if (kDebugMode) {
+        debugPrint('PATCH request failed: ${e.message}');
+        debugPrint('Request URL: ${e.requestOptions.uri}');
+        // Check for CORS-related errors
+        if (e.error?.toString().contains('XMLHttpRequest') == true) {
+          debugPrint('This might be a CORS issue. Check your backend CORS configuration.');
+          debugPrint('Try adding the following to your FastAPI backend:');
+          debugPrint('app.add_middleware(');
+          debugPrint('    CORSMiddleware,');
+          debugPrint('    allow_origins=["*"],');
+          debugPrint('    allow_credentials=True,');
+          debugPrint('    allow_methods=["*"],');
+          debugPrint('    allow_headers=["*"],');
+          debugPrint(')');
+        }
+      }
       throw _handleDioError(e);
     }
   }
@@ -172,6 +314,28 @@ class ApiClient {
     if (responseData is Map<String, dynamic> &&
         responseData.containsKey('detail')) {
       errorMessage = responseData['detail'].toString();
+    }
+
+    if (kDebugMode) {
+      debugPrint('Handling Dio error: ${error.type}');
+      debugPrint('Error message: $errorMessage');
+      if (error.response != null) {
+        debugPrint('Response status code: ${error.response?.statusCode}');
+        debugPrint('Response data: ${error.response?.data}');
+      }
+      // Check for CORS-related errors
+      if (error.error?.toString().contains('XMLHttpRequest') == true) {
+        debugPrint('This might be a CORS issue. Check your backend CORS configuration.');
+        debugPrint('Try adding the following to your FastAPI backend:');
+        debugPrint('app.add_middleware(');
+        debugPrint('    CORSMiddleware,');
+        debugPrint('    allow_origins=["*"],');
+        debugPrint('    allow_credentials=True,');
+        debugPrint('    allow_methods=["*"],');
+        debugPrint('    allow_headers=["*"],');
+        debugPrint(')');
+        errorMessage = 'Network error: CORS issue or backend not accessible. Check console for details.';
+      }
     }
 
     switch (error.type) {
@@ -197,7 +361,7 @@ class ApiClient {
       case DioExceptionType.badCertificate:
       case DioExceptionType.connectionError:
         return ApiException(
-          message: 'Network error. Check your internet connection.',
+          message: 'Network error. Check your internet connection and backend server.',
           statusCode: 0,
           type: ApiExceptionType.network,
         );

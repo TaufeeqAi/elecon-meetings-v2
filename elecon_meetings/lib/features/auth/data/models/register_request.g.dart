@@ -11,12 +11,13 @@ _$RegisterRequestImpl _$$RegisterRequestImplFromJson(
     _$RegisterRequestImpl(
       email: json['email'] as String,
       password: json['password'] as String,
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
-      organizationName: json['organizationName'] as String,
+      fullName: json['full_name'] as String,
+      organizationName: json['organization_name'] as String,
+      confirmPassword: json['confirm_password'] as String,
+      username: json['username'] as String,
       role: json['role'] as String? ?? 'attendee',
       phoneNumber: json['phoneNumber'] as String?,
-      departmentId: json['departmentId'] as String?,
+      departmentId: json['department_id'] as String?,
     );
 
 Map<String, dynamic> _$$RegisterRequestImplToJson(
@@ -24,10 +25,11 @@ Map<String, dynamic> _$$RegisterRequestImplToJson(
     <String, dynamic>{
       'email': instance.email,
       'password': instance.password,
-      'firstName': instance.firstName,
-      'lastName': instance.lastName,
-      'organizationName': instance.organizationName,
+      'full_name': instance.fullName,
+      'organization_name': instance.organizationName,
+      'confirm_password': instance.confirmPassword,
+      'username': instance.username,
       'role': instance.role,
       'phoneNumber': instance.phoneNumber,
-      'departmentId': instance.departmentId,
+      'department_id': instance.departmentId,
     };

@@ -19,6 +19,8 @@ class Environment {
     if (kDebugMode) {
       debugPrint('Environment initialized: $_currentEnvironment');
       debugPrint('Config: $_config');
+      debugPrint('API Base URL: ${apiBaseUrl}');
+      debugPrint('WebSocket URL: ${wsBaseUrl}');
     }
   }
 
@@ -114,8 +116,22 @@ class Environment {
   };
 
   // Helper methods to access config values
-  static String get apiBaseUrl => _config['apiBaseUrl'] as String;
-  static String get wsBaseUrl => _config['wsBaseUrl'] as String;
+  static String get apiBaseUrl {
+    final url = _config['apiBaseUrl'] as String;
+    if (kDebugMode) {
+      debugPrint('Getting API Base URL: $url');
+    }
+    return url;
+  }
+  
+  static String get wsBaseUrl {
+    final url = _config['wsBaseUrl'] as String;
+    if (kDebugMode) {
+      debugPrint('Getting WebSocket URL: $url');
+    }
+    return url;
+  }
+  
   static bool get enableLogging => _config['enableLogging'] as bool;
   static bool get enableDebugMode => _config['enableDebugMode'] as bool;
   static bool get enableAnalytics => _config['enableAnalytics'] as bool;
@@ -129,6 +145,10 @@ class Environment {
       _config['features'] as Map<String, dynamic>;
 
   static bool isFeatureEnabled(String feature) {
-    return features[feature] == true;
+    final enabled = features[feature] == true;
+    if (kDebugMode) {
+      debugPrint('Checking if feature $feature is enabled: $enabled');
+    }
+    return enabled;
   }
 }

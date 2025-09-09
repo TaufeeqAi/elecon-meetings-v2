@@ -44,6 +44,10 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   /// Initializes the authentication state.
   /// Checks for biometric availability and attempts to load a cached user.
   Future<void> initialize() async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Initializing authentication state');
+    }
+    
     await _checkBiometricAvailability();
     // TODO: Implement logic to load a user from a secure storage solution
     // final cachedUser = await localDataSource.getCachedUser();
@@ -60,6 +64,10 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     String? deviceId,
     String? deviceName,
   }) async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting login for email: $email');
+    }
+    
     state = state.copyWith(isLoading: true, error: null);
 
     final params = LoginParams(
@@ -71,6 +79,10 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     );
 
     final result = await _loginUseCase(params);
+    
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Login use case completed');
+    }
 
     _updateStateFromAuthResult(result);
   }
@@ -82,10 +94,15 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     required String firstName,
     required String lastName,
     required String organizationName,
+    required String username,
     String role = 'attendee',
     String? phoneNumber,
     String? departmentId,
   }) async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting registration for email: $email');
+    }
+    
     state = state.copyWith(isLoading: true, error: null);
 
     final params = RegisterParams(
@@ -97,30 +114,58 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       role: role,
       phoneNumber: phoneNumber,
       departmentId: departmentId,
+      username: username,
+      confirmPassword: password, // Using password as confirm password for now
     );
 
     final result = await _registerUseCase(params);
+    
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Register use case completed');
+    }
 
     _updateStateFromAuthResult(result);
   }
 
   /// Logs out the current user.
   Future<void> logout() async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting logout');
+    }
+    
     state = state.copyWith(isLoading: true, error: null);
     final result = await _logoutUseCase(NoParams());
 
     result.fold(
-      (failure) => state = state.copyWith(
-          isLoading: false, error: _mapFailureToMessage(failure)),
-      (_) => state = const AuthState(),
+      (failure) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Logout failed with failure: $failure');
+        }
+        state = state.copyWith(
+            isLoading: false, error: _mapFailureToMessage(failure));
+      },
+      (_) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Logout successful');
+        }
+        state = const AuthState();
+      },
     );
   }
 
   /// Performs biometric authentication.
   Future<void> authenticateWithBiometrics() async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting biometric authentication');
+    }
+    
     if (!state.biometricAvailable || !state.biometricEnabled) {
+      final errorMsg = 'Biometric authentication not available or not enabled';
+      if (kDebugMode) {
+        debugPrint('AuthStateNotifier: $errorMsg');
+      }
       state = state.copyWith(
-        error: 'Biometric authentication not available or not enabled',
+        error: errorMsg,
       );
       return;
     }
@@ -128,12 +173,24 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, error: null);
 
     final result = await _biometricAuthUseCase(NoParams());
+    
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Biometric auth use case completed');
+    }
 
     result.fold(
-      (failure) => state = state.copyWith(
-          isLoading: false, error: _mapFailureToMessage(failure)),
+      (failure) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Biometric auth failed with failure: $failure');
+        }
+        state = state.copyWith(
+            isLoading: false, error: _mapFailureToMessage(failure));
+      },
       (success) {
         if (success) {
+          if (kDebugMode) {
+            debugPrint('AuthStateNotifier: Biometric auth successful');
+          }
           // TODO: Load user data from secure storage after successful biometric auth
           // This ensures the user object is available in the state
           state = state.copyWith(
@@ -142,9 +199,13 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
             error: null,
           );
         } else {
+          final errorMsg = 'Biometric authentication failed';
+          if (kDebugMode) {
+            debugPrint('AuthStateNotifier: $errorMsg');
+          }
           state = state.copyWith(
             isLoading: false,
-            error: 'Biometric authentication failed',
+            error: errorMsg,
           );
         }
       },
@@ -153,28 +214,46 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
   /// Checks if the device has biometric capability.
   Future<void> _checkBiometricAvailability() async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Checking biometric availability');
+    }
+    
     final result = await _checkBiometricAvailabilityUseCase(NoParams());
     result.fold(
       (failure) {
         if (kDebugMode) {
-          print('Biometric check failed: ${_mapFailureToMessage(failure)}');
+          debugPrint('AuthStateNotifier: Biometric check failed: ${_mapFailureToMessage(failure)}');
         }
         state = state.copyWith(biometricAvailable: false);
       },
-      (available) => state = state.copyWith(biometricAvailable: available),
+      (available) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Biometric availability: $available');
+        }
+        state = state.copyWith(biometricAvailable: available);
+      },
     );
   }
 
   /// Refreshes the access token using the refresh token.
   Future<void> refreshToken() async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting token refresh');
+    }
+    
     final result = await _refreshTokenUseCase(NoParams());
     result.fold(
-      (failure) => state = state.copyWith(
-        error: _mapFailureToMessage(failure),
-      ),
+      (failure) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Token refresh failed: ${_mapFailureToMessage(failure)}');
+        }
+        state = state.copyWith(
+          error: _mapFailureToMessage(failure),
+        );
+      },
       (newToken) {
         if (kDebugMode) {
-          print('Token refreshed successfully. New token: $newToken');
+          debugPrint('AuthStateNotifier: Token refreshed successfully. New token: $newToken');
         }
         // State update might not be needed here as a new token does not change the user object
       },
@@ -183,19 +262,30 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
   /// Sends a password reset email.
   Future<void> resetPassword(String email) async {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Attempting password reset for email: $email');
+    }
+    
     state = state.copyWith(isLoading: true, error: null);
     final result = await _resetPasswordUseCase(email);
     result.fold(
       (failure) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Password reset failed: ${_mapFailureToMessage(failure)}');
+        }
         state = state.copyWith(
           isLoading: false,
           error: _mapFailureToMessage(failure),
         );
       },
       (_) {
+        final successMsg = 'Password reset link sent to $email.';
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: $successMsg');
+        }
         state = state.copyWith(
           isLoading: false,
-          error: 'Password reset link sent to $email.',
+          error: successMsg,
         );
       },
     );
@@ -203,11 +293,38 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
   /// Clears the current error message from the state.
   void clearError() {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Clearing error message');
+    }
     state = state.copyWith(error: null);
+  }
+
+  /// Sets the authentication state directly (for testing purposes)
+  void setAuthenticated(UserEntity user) {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Setting authenticated state for user: ${user.email}');
+    }
+    state = state.copyWith(
+      isAuthenticated: true,
+      user: user,
+      isLoading: false,
+      error: null,
+    );
+  }
+
+  /// Sets the authentication state to unauthenticated (for testing purposes)
+  void setUnauthenticated() {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Setting unauthenticated state');
+    }
+    state = const AuthState();
   }
 
   /// Toggles the local biometric enabled setting.
   void setBiometricEnabled(bool enabled) {
+    if (kDebugMode) {
+      debugPrint('AuthStateNotifier: Setting biometric enabled to: $enabled');
+    }
     state = state.copyWith(biometricEnabled: enabled);
   }
 
@@ -215,6 +332,9 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   void _updateStateFromAuthResult(Either<Failure, UserEntity> result) {
     result.fold(
       (failure) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Authentication failed with failure: $failure');
+        }
         state = state.copyWith(
           isLoading: false,
           isAuthenticated: false,
@@ -222,6 +342,9 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         );
       },
       (user) {
+        if (kDebugMode) {
+          debugPrint('AuthStateNotifier: Authentication successful for user: ${user.email}');
+        }
         state = state.copyWith(
           isLoading: false,
           isAuthenticated: true,

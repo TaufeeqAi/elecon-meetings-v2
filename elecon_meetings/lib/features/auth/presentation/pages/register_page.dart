@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constant/dimensions.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../shared/widgets/animations/fade_in_animation.dart';
 import '../../../../shared/widgets/animations/slide_animation.dart';
 import '../widgets/animated_logo.dart';
 import '../widgets/register_form.dart';
 import '../widgets/social_login_buttons.dart';
-import '../providers/auth_provider.dart' as auth_providers;
+import '../providers/auth_provider.dart';
 
 class RegisterPage extends HookConsumerWidget {
   const RegisterPage({super.key});
@@ -16,16 +17,24 @@ class RegisterPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Listen for auth state changes
-    ref.listen(auth_providers.authStateProvider, (previous, next) {
+    ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.isAuthenticated) {
-        context.go('/home');
+        // Use WidgetsBinding.instance.addPostFrameCallback to ensure navigation happens after the frame is built
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            context.go(RouteNames.dashboard);
+          }
+        });
       } else if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        // Show error message
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(next.error!),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
       }
     });
 
@@ -76,7 +85,7 @@ class RegisterPage extends HookConsumerWidget {
               const SizedBox(height: AppDimensions.spacingXLarge),
 
               // Register Form
-              RegisterForm(onSignIn: () => context.go('/login')),
+              RegisterForm(onSignIn: () => context.go(RouteNames.login)),
 
               const SizedBox(height: AppDimensions.spacingLarge),
 

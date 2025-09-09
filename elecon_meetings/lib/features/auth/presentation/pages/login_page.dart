@@ -1,16 +1,18 @@
 // lib/features/auth/presentation/pages/login_page.dart
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constant/dimensions.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../shared/widgets/animations/fade_in_animation.dart';
 import '../../../../shared/widgets/animations/slide_animation.dart';
 import '../widgets/animated_logo.dart';
 import '../widgets/login_form.dart';
 import '../widgets/biometric_auth_button.dart';
 import '../widgets/social_login_buttons.dart';
-import '../providers/auth_provider.dart' as auth_providers;
+import '../providers/auth_provider.dart';
 
 class LoginPage extends HookConsumerWidget {
   const LoginPage({super.key});
@@ -18,16 +20,24 @@ class LoginPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Listen for auth state changes
-    ref.listen(auth_providers.authStateProvider, (previous, next) {
+    ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next.isAuthenticated) {
-        context.go('/home');
+        // Use WidgetsBinding.instance.addPostFrameCallback to ensure navigation happens after the frame is built
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            context.go(RouteNames.dashboard);
+          }
+        });
       } else if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        // Show error message
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(next.error!),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
       }
     });
 
@@ -82,13 +92,13 @@ class LoginPage extends HookConsumerWidget {
               // Login Form
               LoginForm(
                 onForgotPassword: () => _showForgotPasswordDialog(context),
-                onSignUp: () => context.go('/register'),
+                onSignUp: () => context.go(RouteNames.register),
               ),
 
               const SizedBox(height: AppDimensions.spacingLarge),
 
-              // Social Login Buttons
-              const SocialLoginButtons(),
+            // Social Login Buttons
+            const SocialLoginButtons(),
             ],
           ),
         ),
@@ -135,7 +145,7 @@ class ForgotPasswordDialog extends HookConsumerWidget {
                   return 'Please enter your email';
                 }
                 if (!RegExp(
-                  r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\\.[a-zA-Z]+",
+                  r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
                 ).hasMatch(value!)) {
                   return 'Please enter a valid email';
                 }
@@ -154,14 +164,16 @@ class ForgotPasswordDialog extends HookConsumerWidget {
           onPressed: () {
             if (formKey.currentState?.validate() ?? false) {
               ref
-                  .read(auth_providers.authStateNotifierProvider.notifier)
+                  .read(authStateNotifierProvider.notifier)
                   .resetPassword(emailController.text.trim());
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Password reset link sent to your email'),
-                ),
-              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Password reset link sent to your email'),
+                  ),
+                );
+              }
             }
           },
           child: const Text('Send Reset Link'),

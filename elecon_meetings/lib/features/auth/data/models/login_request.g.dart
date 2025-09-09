@@ -10,16 +10,16 @@ _$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>
     _$LoginRequestImpl(
       email: json['email'] as String,
       password: json['password'] as String,
-      rememberMe: json['rememberMe'] as bool? ?? false,
-      deviceId: json['deviceId'] as String?,
-      deviceName: json['deviceName'] as String?,
+      rememberMe: json['remember_me'] as bool? ?? false,
+      deviceId: json['device_id'] as String?,
+      deviceName: json['device_name'] as String?,
     );
 
 Map<String, dynamic> _$$LoginRequestImplToJson(_$LoginRequestImpl instance) =>
     <String, dynamic>{
       'email': instance.email,
       'password': instance.password,
-      'rememberMe': instance.rememberMe,
-      'deviceId': instance.deviceId,
-      'deviceName': instance.deviceName,
+      'remember_me': instance.rememberMe,
+      'device_id': instance.deviceId,
+      'device_name': instance.deviceName,
     };

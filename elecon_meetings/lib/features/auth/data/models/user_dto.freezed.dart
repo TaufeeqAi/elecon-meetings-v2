@@ -22,15 +22,23 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
 mixin _$UserDto {
   String get id => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
-  String get firstName => throw _privateConstructorUsedError;
-  String get lastName => throw _privateConstructorUsedError;
-  String get organizationName => throw _privateConstructorUsedError;
-  String get role => throw _privateConstructorUsedError;
+  String get username => throw _privateConstructorUsedError;
+  @JsonKey(name: 'full_name')
+  String? get fullName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'organization_name')
+  String? get organizationName => throw _privateConstructorUsedError;
+  String? get role => throw _privateConstructorUsedError;
+  @JsonKey(name: 'phone_number')
   String? get phoneNumber => throw _privateConstructorUsedError;
+  @JsonKey(name: 'avatar_url')
   String? get profileImageUrl => throw _privateConstructorUsedError;
+  @JsonKey(name: 'department_id')
   String? get departmentId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
-  DateTime get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
+  DateTime? get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'updated_at')
   DateTime? get lastLoginAt => throw _privateConstructorUsedError;
   Map<String, dynamic>? get preferences => throw _privateConstructorUsedError;
 
@@ -51,16 +59,16 @@ abstract class $UserDtoCopyWith<$Res> {
   $Res call(
       {String id,
       String email,
-      String firstName,
-      String lastName,
-      String organizationName,
-      String role,
-      String? phoneNumber,
-      String? profileImageUrl,
-      String? departmentId,
-      bool isActive,
-      DateTime createdAt,
-      DateTime? lastLoginAt,
+      String username,
+      @JsonKey(name: 'full_name') String? fullName,
+      @JsonKey(name: 'organization_name') String? organizationName,
+      String? role,
+      @JsonKey(name: 'phone_number') String? phoneNumber,
+      @JsonKey(name: 'avatar_url') String? profileImageUrl,
+      @JsonKey(name: 'department_id') String? departmentId,
+      @JsonKey(name: 'is_active') bool isActive,
+      @JsonKey(name: 'created_at') DateTime? createdAt,
+      @JsonKey(name: 'updated_at') DateTime? lastLoginAt,
       Map<String, dynamic>? preferences});
 }
 
@@ -81,15 +89,15 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
   $Res call({
     Object? id = null,
     Object? email = null,
-    Object? firstName = null,
-    Object? lastName = null,
-    Object? organizationName = null,
-    Object? role = null,
+    Object? username = null,
+    Object? fullName = freezed,
+    Object? organizationName = freezed,
+    Object? role = freezed,
     Object? phoneNumber = freezed,
     Object? profileImageUrl = freezed,
     Object? departmentId = freezed,
     Object? isActive = null,
-    Object? createdAt = null,
+    Object? createdAt = freezed,
     Object? lastLoginAt = freezed,
     Object? preferences = freezed,
   }) {
@@ -102,22 +110,22 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      firstName: null == firstName
-          ? _value.firstName
-          : firstName // ignore: cast_nullable_to_non_nullable
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
-      lastName: null == lastName
-          ? _value.lastName
-          : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
-      organizationName: null == organizationName
+      fullName: freezed == fullName
+          ? _value.fullName
+          : fullName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      organizationName: freezed == organizationName
           ? _value.organizationName
           : organizationName // ignore: cast_nullable_to_non_nullable
-              as String,
-      role: null == role
+              as String?,
+      role: freezed == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
@@ -134,10 +142,10 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
           ? _value.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
-      createdAt: null == createdAt
+      createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as DateTime?,
       lastLoginAt: freezed == lastLoginAt
           ? _value.lastLoginAt
           : lastLoginAt // ignore: cast_nullable_to_non_nullable
@@ -160,16 +168,16 @@ abstract class _$$UserDtoImplCopyWith<$Res> implements $UserDtoCopyWith<$Res> {
   $Res call(
       {String id,
       String email,
-      String firstName,
-      String lastName,
-      String organizationName,
-      String role,
-      String? phoneNumber,
-      String? profileImageUrl,
-      String? departmentId,
-      bool isActive,
-      DateTime createdAt,
-      DateTime? lastLoginAt,
+      String username,
+      @JsonKey(name: 'full_name') String? fullName,
+      @JsonKey(name: 'organization_name') String? organizationName,
+      String? role,
+      @JsonKey(name: 'phone_number') String? phoneNumber,
+      @JsonKey(name: 'avatar_url') String? profileImageUrl,
+      @JsonKey(name: 'department_id') String? departmentId,
+      @JsonKey(name: 'is_active') bool isActive,
+      @JsonKey(name: 'created_at') DateTime? createdAt,
+      @JsonKey(name: 'updated_at') DateTime? lastLoginAt,
       Map<String, dynamic>? preferences});
 }
 
@@ -188,15 +196,15 @@ class __$$UserDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? email = null,
-    Object? firstName = null,
-    Object? lastName = null,
-    Object? organizationName = null,
-    Object? role = null,
+    Object? username = null,
+    Object? fullName = freezed,
+    Object? organizationName = freezed,
+    Object? role = freezed,
     Object? phoneNumber = freezed,
     Object? profileImageUrl = freezed,
     Object? departmentId = freezed,
     Object? isActive = null,
-    Object? createdAt = null,
+    Object? createdAt = freezed,
     Object? lastLoginAt = freezed,
     Object? preferences = freezed,
   }) {
@@ -209,22 +217,22 @@ class __$$UserDtoImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      firstName: null == firstName
-          ? _value.firstName
-          : firstName // ignore: cast_nullable_to_non_nullable
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
-      lastName: null == lastName
-          ? _value.lastName
-          : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
-      organizationName: null == organizationName
+      fullName: freezed == fullName
+          ? _value.fullName
+          : fullName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      organizationName: freezed == organizationName
           ? _value.organizationName
           : organizationName // ignore: cast_nullable_to_non_nullable
-              as String,
-      role: null == role
+              as String?,
+      role: freezed == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
@@ -241,10 +249,10 @@ class __$$UserDtoImplCopyWithImpl<$Res>
           ? _value.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
-      createdAt: null == createdAt
+      createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as DateTime?,
       lastLoginAt: freezed == lastLoginAt
           ? _value.lastLoginAt
           : lastLoginAt // ignore: cast_nullable_to_non_nullable
@@ -263,16 +271,16 @@ class _$UserDtoImpl extends _UserDto {
   const _$UserDtoImpl(
       {required this.id,
       required this.email,
-      required this.firstName,
-      required this.lastName,
-      required this.organizationName,
-      required this.role,
-      this.phoneNumber,
-      this.profileImageUrl,
-      this.departmentId,
-      this.isActive = true,
-      required this.createdAt,
-      this.lastLoginAt,
+      required this.username,
+      @JsonKey(name: 'full_name') this.fullName,
+      @JsonKey(name: 'organization_name') this.organizationName,
+      this.role,
+      @JsonKey(name: 'phone_number') this.phoneNumber,
+      @JsonKey(name: 'avatar_url') this.profileImageUrl,
+      @JsonKey(name: 'department_id') this.departmentId,
+      @JsonKey(name: 'is_active') this.isActive = true,
+      @JsonKey(name: 'created_at') this.createdAt,
+      @JsonKey(name: 'updated_at') this.lastLoginAt,
       final Map<String, dynamic>? preferences})
       : _preferences = preferences,
         super._();
@@ -285,25 +293,32 @@ class _$UserDtoImpl extends _UserDto {
   @override
   final String email;
   @override
-  final String firstName;
+  final String username;
   @override
-  final String lastName;
+  @JsonKey(name: 'full_name')
+  final String? fullName;
   @override
-  final String organizationName;
+  @JsonKey(name: 'organization_name')
+  final String? organizationName;
   @override
-  final String role;
+  final String? role;
   @override
+  @JsonKey(name: 'phone_number')
   final String? phoneNumber;
   @override
+  @JsonKey(name: 'avatar_url')
   final String? profileImageUrl;
   @override
+  @JsonKey(name: 'department_id')
   final String? departmentId;
   @override
-  @JsonKey()
+  @JsonKey(name: 'is_active')
   final bool isActive;
   @override
-  final DateTime createdAt;
+  @JsonKey(name: 'created_at')
+  final DateTime? createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   final DateTime? lastLoginAt;
   final Map<String, dynamic>? _preferences;
   @override
@@ -317,7 +332,7 @@ class _$UserDtoImpl extends _UserDto {
 
   @override
   String toString() {
-    return 'UserDto(id: $id, email: $email, firstName: $firstName, lastName: $lastName, organizationName: $organizationName, role: $role, phoneNumber: $phoneNumber, profileImageUrl: $profileImageUrl, departmentId: $departmentId, isActive: $isActive, createdAt: $createdAt, lastLoginAt: $lastLoginAt, preferences: $preferences)';
+    return 'UserDto(id: $id, email: $email, username: $username, fullName: $fullName, organizationName: $organizationName, role: $role, phoneNumber: $phoneNumber, profileImageUrl: $profileImageUrl, departmentId: $departmentId, isActive: $isActive, createdAt: $createdAt, lastLoginAt: $lastLoginAt, preferences: $preferences)';
   }
 
   @override
@@ -327,10 +342,10 @@ class _$UserDtoImpl extends _UserDto {
             other is _$UserDtoImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.email, email) || other.email == email) &&
-            (identical(other.firstName, firstName) ||
-                other.firstName == firstName) &&
-            (identical(other.lastName, lastName) ||
-                other.lastName == lastName) &&
+            (identical(other.username, username) ||
+                other.username == username) &&
+            (identical(other.fullName, fullName) ||
+                other.fullName == fullName) &&
             (identical(other.organizationName, organizationName) ||
                 other.organizationName == organizationName) &&
             (identical(other.role, role) || other.role == role) &&
@@ -356,8 +371,8 @@ class _$UserDtoImpl extends _UserDto {
       runtimeType,
       id,
       email,
-      firstName,
-      lastName,
+      username,
+      fullName,
       organizationName,
       role,
       phoneNumber,
@@ -388,16 +403,16 @@ abstract class _UserDto extends UserDto {
   const factory _UserDto(
       {required final String id,
       required final String email,
-      required final String firstName,
-      required final String lastName,
-      required final String organizationName,
-      required final String role,
-      final String? phoneNumber,
-      final String? profileImageUrl,
-      final String? departmentId,
-      final bool isActive,
-      required final DateTime createdAt,
-      final DateTime? lastLoginAt,
+      required final String username,
+      @JsonKey(name: 'full_name') final String? fullName,
+      @JsonKey(name: 'organization_name') final String? organizationName,
+      final String? role,
+      @JsonKey(name: 'phone_number') final String? phoneNumber,
+      @JsonKey(name: 'avatar_url') final String? profileImageUrl,
+      @JsonKey(name: 'department_id') final String? departmentId,
+      @JsonKey(name: 'is_active') final bool isActive,
+      @JsonKey(name: 'created_at') final DateTime? createdAt,
+      @JsonKey(name: 'updated_at') final DateTime? lastLoginAt,
       final Map<String, dynamic>? preferences}) = _$UserDtoImpl;
   const _UserDto._() : super._();
 
@@ -408,24 +423,32 @@ abstract class _UserDto extends UserDto {
   @override
   String get email;
   @override
-  String get firstName;
+  String get username;
   @override
-  String get lastName;
+  @JsonKey(name: 'full_name')
+  String? get fullName;
   @override
-  String get organizationName;
+  @JsonKey(name: 'organization_name')
+  String? get organizationName;
   @override
-  String get role;
+  String? get role;
   @override
+  @JsonKey(name: 'phone_number')
   String? get phoneNumber;
   @override
+  @JsonKey(name: 'avatar_url')
   String? get profileImageUrl;
   @override
+  @JsonKey(name: 'department_id')
   String? get departmentId;
   @override
+  @JsonKey(name: 'is_active')
   bool get isActive;
   @override
-  DateTime get createdAt;
+  @JsonKey(name: 'created_at')
+  DateTime? get createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   DateTime? get lastLoginAt;
   @override
   Map<String, dynamic>? get preferences;

@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:elecon_meetings/core/error/failures.dart';
 import 'package:elecon_meetings/core/usecases/usecase.dart';
 import 'package:injectable/injectable.dart';
+import 'package:flutter/foundation.dart';
 
 import '../entities/user_entity.dart';
 import '../repositories/auth_repository.dart';
@@ -14,13 +15,26 @@ class LoginUseCase implements UseCase<UserEntity, LoginParams> {
 
   @override
   Future<Either<Failure, UserEntity>> call(LoginParams params) async {
-    return await _repository.login(
+    if (kDebugMode) {
+      debugPrint('LoginUseCase: Executing login use case for email: ${params.email}');
+    }
+    
+    final result = await _repository.login(
       email: params.email,
       password: params.password,
       rememberMe: params.rememberMe,
       deviceId: params.deviceId,
       deviceName: params.deviceName,
     );
+    
+    if (kDebugMode) {
+      result.fold(
+        (failure) => debugPrint('LoginUseCase: Login failed with failure: $failure'),
+        (user) => debugPrint('LoginUseCase: Login successful for user: ${user.email}'),
+      );
+    }
+    
+    return result;
   }
 }
 

@@ -11,6 +11,7 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/onboarding_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/dashboard/presentation/pages/attendee_dashboard.dart';
 
 // Providers
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -68,7 +69,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'dashboard',
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
-              child: const DashboardPage(),
+              child: const AttendeeDashboard(),
             ),
           ),
 
@@ -199,17 +200,6 @@ class MainScaffold extends StatelessWidget {
     return Scaffold(
       body: child,
       // Navigation will be implemented in Phase 3
-    );
-  }
-}
-
-class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Dashboard Page - Phase 3')),
     );
   }
 }

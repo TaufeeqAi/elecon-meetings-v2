@@ -20,8 +20,9 @@ class RegisterForm extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final nameController = useTextEditingController();
+    final fullNameController = useTextEditingController();
     final emailController = useTextEditingController();
+    final usernameController = useTextEditingController();
     final passwordController = useTextEditingController();
     final confirmPasswordController = useTextEditingController();
     final selectedRole = useState(UserRole.attendee);
@@ -37,7 +38,7 @@ class RegisterForm extends HookConsumerWidget {
           FadeInAnimation(
             delay: const Duration(milliseconds: 200),
             child: CustomTextField(
-              controller: nameController,
+              controller: fullNameController,
               label: 'Full Name',
               hint: 'Enter your full name',
               textInputAction: TextInputAction.next,
@@ -61,6 +62,18 @@ class RegisterForm extends HookConsumerWidget {
           const SizedBox(height: AppDimensions.spacingMedium),
           FadeInAnimation(
             delay: const Duration(milliseconds: 400),
+            child: CustomTextField(
+              controller: usernameController,
+              label: 'Username',
+              hint: 'Enter your username',
+              textInputAction: TextInputAction.next,
+              prefixIcon: const Icon(Icons.account_circle_outlined),
+              validator: Validators.validateUsername,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spacingMedium),
+          FadeInAnimation(
+            delay: const Duration(milliseconds: 500),
             child: DropdownButtonFormField<UserRole>(
               initialValue: selectedRole.value,
               decoration: const InputDecoration(
@@ -81,7 +94,7 @@ class RegisterForm extends HookConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.spacingMedium),
           FadeInAnimation(
-            delay: const Duration(milliseconds: 500),
+            delay: const Duration(milliseconds: 600),
             child: PasswordField(
               controller: passwordController,
               label: 'Password',
@@ -92,7 +105,7 @@ class RegisterForm extends HookConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.spacingMedium),
           FadeInAnimation(
-            delay: const Duration(milliseconds: 600),
+            delay: const Duration(milliseconds: 700),
             child: PasswordField(
               controller: confirmPasswordController,
               label: 'Confirm Password',
@@ -104,8 +117,9 @@ class RegisterForm extends HookConsumerWidget {
                 context,
                 ref,
                 formKey,
-                nameController.text,
+                fullNameController.text,
                 emailController.text,
+                usernameController.text,
                 passwordController.text,
                 selectedRole.value,
               ),
@@ -113,7 +127,7 @@ class RegisterForm extends HookConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.spacingSmall),
           FadeInAnimation(
-            delay: const Duration(milliseconds: 700),
+            delay: const Duration(milliseconds: 800),
             child: Row(
               children: [
                 SizedBox(
@@ -156,7 +170,7 @@ class RegisterForm extends HookConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.spacingLarge),
           FadeInAnimation(
-            delay: const Duration(milliseconds: 800),
+            delay: const Duration(milliseconds: 900),
             child: PrimaryButton(
               text: 'Create Account',
               isLoading: authState.isLoading,
@@ -165,8 +179,9 @@ class RegisterForm extends HookConsumerWidget {
                         context,
                         ref,
                         formKey,
-                        nameController.text,
+                        fullNameController.text,
                         emailController.text,
+                        usernameController.text,
                         passwordController.text,
                         selectedRole.value,
                       )
@@ -176,7 +191,7 @@ class RegisterForm extends HookConsumerWidget {
           if (onSignIn != null) ...[
             const SizedBox(height: AppDimensions.spacingMedium),
             FadeInAnimation(
-              delay: const Duration(milliseconds: 900),
+              delay: const Duration(milliseconds: 1000),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -195,24 +210,23 @@ class RegisterForm extends HookConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     GlobalKey<FormState> formKey,
-    String name,
+    String fullName,
     String email,
+    String username,
     String password,
     UserRole role,
   ) {
     if (formKey.currentState?.validate() ?? false) {
-      // Split the name into first and last name
-      final nameParts = name.trim().split(' ');
-      final firstName = nameParts.isNotEmpty ? nameParts[0] : '';
-      final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
-      
       ref.read(authStateNotifierProvider.notifier).register(
             email: email.trim(),
             password: password,
-            firstName: firstName,
-            lastName: lastName,
+            firstName: fullName.split(' ').first, // Extract first name from full name
+            lastName: fullName.split(' ').length > 1 
+                ? fullName.split(' ').skip(1).join(' ') 
+                : '', // Extract last name from full name
             organizationName: 'Elecon', // Placeholder
             role: role.name,
+            username: username.trim(), // Add username parameter
           );
     }
   }

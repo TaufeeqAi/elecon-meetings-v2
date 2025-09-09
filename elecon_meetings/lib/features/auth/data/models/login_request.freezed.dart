@@ -22,8 +22,11 @@ LoginRequest _$LoginRequestFromJson(Map<String, dynamic> json) {
 mixin _$LoginRequest {
   String get email => throw _privateConstructorUsedError;
   String get password => throw _privateConstructorUsedError;
+  @JsonKey(name: 'remember_me')
   bool get rememberMe => throw _privateConstructorUsedError;
+  @JsonKey(name: 'device_id')
   String? get deviceId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'device_name')
   String? get deviceName => throw _privateConstructorUsedError;
 
   /// Serializes this LoginRequest to a JSON map.
@@ -45,9 +48,9 @@ abstract class $LoginRequestCopyWith<$Res> {
   $Res call(
       {String email,
       String password,
-      bool rememberMe,
-      String? deviceId,
-      String? deviceName});
+      @JsonKey(name: 'remember_me') bool rememberMe,
+      @JsonKey(name: 'device_id') String? deviceId,
+      @JsonKey(name: 'device_name') String? deviceName});
 }
 
 /// @nodoc
@@ -107,9 +110,9 @@ abstract class _$$LoginRequestImplCopyWith<$Res>
   $Res call(
       {String email,
       String password,
-      bool rememberMe,
-      String? deviceId,
-      String? deviceName});
+      @JsonKey(name: 'remember_me') bool rememberMe,
+      @JsonKey(name: 'device_id') String? deviceId,
+      @JsonKey(name: 'device_name') String? deviceName});
 }
 
 /// @nodoc
@@ -162,9 +165,9 @@ class _$LoginRequestImpl implements _LoginRequest {
   const _$LoginRequestImpl(
       {required this.email,
       required this.password,
-      this.rememberMe = false,
-      this.deviceId,
-      this.deviceName});
+      @JsonKey(name: 'remember_me') this.rememberMe = false,
+      @JsonKey(name: 'device_id') this.deviceId,
+      @JsonKey(name: 'device_name') this.deviceName});
 
   factory _$LoginRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$LoginRequestImplFromJson(json);
@@ -174,11 +177,13 @@ class _$LoginRequestImpl implements _LoginRequest {
   @override
   final String password;
   @override
-  @JsonKey()
+  @JsonKey(name: 'remember_me')
   final bool rememberMe;
   @override
+  @JsonKey(name: 'device_id')
   final String? deviceId;
   @override
+  @JsonKey(name: 'device_name')
   final String? deviceName;
 
   @override
@@ -225,11 +230,12 @@ class _$LoginRequestImpl implements _LoginRequest {
 
 abstract class _LoginRequest implements LoginRequest {
   const factory _LoginRequest(
-      {required final String email,
-      required final String password,
-      final bool rememberMe,
-      final String? deviceId,
-      final String? deviceName}) = _$LoginRequestImpl;
+          {required final String email,
+          required final String password,
+          @JsonKey(name: 'remember_me') final bool rememberMe,
+          @JsonKey(name: 'device_id') final String? deviceId,
+          @JsonKey(name: 'device_name') final String? deviceName}) =
+      _$LoginRequestImpl;
 
   factory _LoginRequest.fromJson(Map<String, dynamic> json) =
       _$LoginRequestImpl.fromJson;
@@ -239,10 +245,13 @@ abstract class _LoginRequest implements LoginRequest {
   @override
   String get password;
   @override
+  @JsonKey(name: 'remember_me')
   bool get rememberMe;
   @override
+  @JsonKey(name: 'device_id')
   String? get deviceId;
   @override
+  @JsonKey(name: 'device_name')
   String? get deviceName;
 
   /// Create a copy of LoginRequest
